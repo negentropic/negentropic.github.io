@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Authorization callback</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+  textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 14px; padding: 8px; }
+  button { margin-top: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+  .muted { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Authorization callback</h1>
+<div id="ok" hidden>
+  <p>Copy the code below and send it back to finish setup.</p>
+  <label for="code">Authorization code</label>
+  <textarea id="code" rows="4" readonly></textarea>
+  <button id="copy" type="button">Copy</button>
+  <span id="copied" class="muted"></span>
+  <p class="muted">State: <span id="state"></span></p>
+</div>
+<div id="err" hidden>
+  <p id="errmsg"></p>
+</div>
+<div id="none" hidden>
+  <p class="muted">No authorization code was found in this page's address.</p>
+</div>
+<script>
+  var p = new URLSearchParams(window.location.search);
+  var code = p.get("code");
+  var state = p.get("state");
+  var error = p.get("error");
+  if (code) {
+    document.getElementById("ok").hidden = false;
+    var box = document.getElementById("code");
+    box.value = code;
+    document.getElementById("state").textContent = state || "(none)";
+    box.addEventListener("click", function () { box.select(); });
+    document.getElementById("copy").addEventListener("click", function () {
+      box.select();
+      var done = function () { document.getElementById("copied").textContent = "Copied"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function () { document.execCommand("copy"); done(); });
+      } else {
+        document.execCommand("copy"); done();
+      }
+    });
+  } else if (error) {
+    document.getElementById("err").hidden = false;
+    document.getElementById("errmsg").textContent = "Authorization failed: " + error + (p.get("error_description") ? " (" + p.get("error_description") + ")" : "");
+  } else {
+    document.getElementById("none").hidden = false;
+  }
+</script>
+</body>
+</html>
